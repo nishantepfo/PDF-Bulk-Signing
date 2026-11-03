@@ -1,0 +1,21 @@
+name: Build Windows EXE
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt pyinstaller
+      - run: >
+          python -m PyInstaller --noconfirm --clean --onefile --windowed
+          --name DSC_Bulk_PDF_Signer --hidden-import tzlocal
+          --collect-all pymupdf --collect-all pyhanko
+          --collect-all pyhanko_certvalidator --collect-all asn1crypto
+          --collect-all pkcs11 bulk_pdf_signer.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DSC_Bulk_PDF_Signer
+          path: dist/DSC_Bulk_PDF_Signer.exe
